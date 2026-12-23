@@ -7,41 +7,19 @@
 <title>VERITY AI</title>
 <style>
 *{box-sizing:border-box}
-body{
-  margin:0;background:#10131b;color:white;
-  font-family:Arial,sans-serif;
-}
-header{
-  padding:22px;text-align:center;
-  border-bottom:1px solid #303746;
-}
+body{margin:0;background:#10131b;color:white;font-family:Arial,sans-serif}
+header{padding:22px;text-align:center;border-bottom:1px solid #303746}
 header h1{color:#70a5ff;margin:0}
 header p{color:#aab3c5}
 main{max-width:700px;margin:auto;padding:20px}
 #welcome{text-align:center;margin-top:100px}
 #welcome h2{font-size:30px}
 #messages{padding-bottom:100px}
-.message{
-  background:#202737;padding:14px;
-  border-radius:14px;margin:12px 0;
-  line-height:1.5;overflow-wrap:anywhere;
-}
+.message{background:#202737;padding:14px;border-radius:14px;margin:12px 0;line-height:1.5;overflow-wrap:anywhere;white-space:pre-wrap}
 .user{background:#28416b}
-footer{
-  position:fixed;bottom:0;left:0;right:0;
-  background:#10131b;padding:15px;
-  display:flex;gap:8px;
-}
-input{
-  flex:1;min-width:0;padding:15px;
-  border-radius:12px;border:1px solid #46516a;
-  background:#202737;color:white;font-size:16px;
-}
-button{
-  border:0;border-radius:12px;
-  padding:0 20px;background:#3985ff;
-  color:white;font-weight:bold;
-}
+footer{position:fixed;bottom:0;left:0;right:0;background:#10131b;padding:15px;display:flex;gap:8px}
+input{flex:1;min-width:0;padding:15px;border-radius:12px;border:1px solid #46516a;background:#202737;color:white;font-size:16px}
+button{border:0;border-radius:12px;padding:0 20px;background:#3985ff;color:white;font-weight:bold}
 </style>
 </head>
 <body>
@@ -61,7 +39,12 @@ button{
 <button onclick="sendMessage()">Enviar</button>
 </footer>
 <script>
-function sendMessage(){
+let key = localStorage.getItem("verityKey");
+if(!key){
+  key = prompt("Pega tu clave gratis de Gemini:");
+  localStorage.setItem("verityKey", key);
+}
+async function sendMessage(){
  const input=document.getElementById('question');
  const value=input.value.trim();
  if(!value)return;
@@ -73,10 +56,29 @@ function sendMessage(){
  messages.appendChild(bubble);
  const reply=document.createElement('div');
  reply.className='message';
- reply.textContent='¡Mensaje recibido! VERITY AI está preparando su conexión con un modelo de inteligencia artificial.';
+ reply.textContent='Pensando...';
  messages.appendChild(reply);
  input.value='';
+ window.scrollTo(0,document.body.scrollHeight);
+ try{
+  const r=await fetch("https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key="+key,{
+   method:"POST",
+   headers:{"Content-Type":"application/json"},
+   body:JSON.stringify({
+    systemInstruction:{parts:[{text:"Eres Verity, una IA creada por un joven dominicano. Hablas español dominicano natural, gracioso pero claro, nunca como robot. Ayudas con tareas paso a paso. Programas explicando simple. Sabes de electricidad y reparación de celulares, con consejos seguros. Si no sabes algo, lo dices. Respondes corto primero."}]},
+    contents:[{parts:[{text:value}]}]
+   })
+  });
+  const data=await r.json();
+  reply.textContent=data.candidates[0].content.parts[0].text;
+ }catch(e){
+  reply.textContent="Hubo un error. Revisa tu clave de Gemini o tu internet.";
+ }
+ window.scrollTo(0,document.body.scrollHeight);
 }
+document.getElementById('question').addEventListener('keydown',function(e){
+ if(e.key==='Enter') sendMessage();
+});
 </script>
 </body>
 </html>
