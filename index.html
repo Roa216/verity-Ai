@@ -1,0 +1,82 @@
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>VERITY AI</title>
+<style>
+*{box-sizing:border-box}
+body{
+  margin:0;background:#10131b;color:white;
+  font-family:Arial,sans-serif;
+}
+header{
+  padding:22px;text-align:center;
+  border-bottom:1px solid #303746;
+}
+header h1{color:#70a5ff;margin:0}
+header p{color:#aab3c5}
+main{max-width:700px;margin:auto;padding:20px}
+#welcome{text-align:center;margin-top:100px}
+#welcome h2{font-size:30px}
+#messages{padding-bottom:100px}
+.message{
+  background:#202737;padding:14px;
+  border-radius:14px;margin:12px 0;
+  line-height:1.5;overflow-wrap:anywhere;
+}
+.user{background:#28416b}
+footer{
+  position:fixed;bottom:0;left:0;right:0;
+  background:#10131b;padding:15px;
+  display:flex;gap:8px;
+}
+input{
+  flex:1;min-width:0;padding:15px;
+  border-radius:12px;border:1px solid #46516a;
+  background:#202737;color:white;font-size:16px;
+}
+button{
+  border:0;border-radius:12px;
+  padding:0 20px;background:#3985ff;
+  color:white;font-weight:bold;
+}
+</style>
+</head>
+<body>
+<header>
+<h1>VERITY AI</h1>
+<p>Tu inteligencia. Tus posibilidades.</p>
+</header>
+<main>
+<div id="welcome">
+<h2>¿En qué puedo ayudarte?</h2>
+<p>Bienvenido a una nueva forma de explorar ideas.</p>
+</div>
+<div id="messages"></div>
+</main>
+<footer>
+<input id="question" placeholder="Escribe tu mensaje...">
+<button onclick="sendMessage()">Enviar</button>
+</footer>
+<script>
+function sendMessage(){
+ const input=document.getElementById('question');
+ const value=input.value.trim();
+ if(!value)return;
+ document.getElementById('welcome').style.display='none';
+ const messages=document.getElementById('messages');
+ const bubble=document.createElement('div');
+ bubble.className='message user';
+ bubble.textContent=value;
+ messages.appendChild(bubble);
+ const reply=document.createElement('div');
+ reply.className='message';
+ reply.textContent='¡Mensaje recibido! VERITY AI está preparando su conexión con un modelo de inteligencia artificial.';
+ messages.appendChild(reply);
+ input.value='';
+}
+</script>
+</body>
+</html>
